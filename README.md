@@ -13,6 +13,7 @@ Works fully **offline**, requests **no permissions**, collects **no data**, and 
 | Version | 1.0.0 (`versionCode` 1) |
 | Tests | 39 JUnit 4 tests, all green |
 
+
 ---
 
 ## 1. Features
