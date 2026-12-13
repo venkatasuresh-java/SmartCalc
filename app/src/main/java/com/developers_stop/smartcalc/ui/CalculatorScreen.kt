@@ -138,6 +138,7 @@ fun CalculatorScreen(vm: CalculatorViewModel = viewModel()) {
     }
 }
 
+/*
 @Composable
 private fun TopBar(
     scientific: Boolean,
@@ -155,6 +156,28 @@ private fun TopBar(
         TextButton(onClick = onHistory) { Text("History", color = CalcColors.Accent) }
     }
 }
+*/
+
+@Composable
+private fun TopBar(
+    scientific: Boolean,
+    degrees: Boolean,
+    onToggleScientific: () -> Unit,
+    onToggleAngle: () -> Unit,
+    onCopy: () -> Unit,
+    onHistory: () -> Unit
+) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Pill(if (scientific) "Basic" else "Scientific", false, onToggleScientific)
+        if (scientific) Pill(if (degrees) "DEG" else "RAD", false, onToggleAngle)
+        Box(Modifier.weight(1f))
+        TextButton(onClick = onCopy) { Text("Copy", color = CalcColors.TextSecondary) }
+        TextButton(onClick = onHistory) { Text("History", color = CalcColors.Accent) }
+    }
+}
+
+
+
 
 @Composable
 private fun Pill(text: String, selected: Boolean, onClick: () -> Unit) {

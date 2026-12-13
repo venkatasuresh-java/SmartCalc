@@ -1,4 +1,3 @@
-
 package com.developers_stop.smartcalc.engine
 
 import org.junit.Assert.assertEquals
@@ -103,18 +102,23 @@ class EvaluatorTest {
         assertEquals(2.0e-7, ok("2E-7"), 1e-20)
     }
 
-    @Test fun scientificNotationMantissaIsCapped() {
-        // The exponent carries the magnitude, so the mantissa stays short and readable.
-        assertEquals("1.2676506E30", Formatter.raw(ok("2^100")))
-        assertEquals("1.23456789E20", Formatter.raw(1.2345678901234e20))
-        assertEquals("9.87654321E-11", Formatter.raw(9.8765432109876e-11))
-        // No scientific result may expose more than 9 mantissa digits.
+    @Test fun scientificNotationIsShortOnScreenButFullWhenStored() {
+        // Stored and copied text keeps all 15 significant digits.
+        assertEquals("1.26765060022823E30", Formatter.raw(ok("2^100")))
+        assertEquals("1.2345678901234E20", Formatter.raw(1.2345678901234e20))
+        assertEquals("9.8765432109876E-11", Formatter.raw(9.8765432109876e-11))
+        // Shown text: the mantissa is capped at 9 digits.
+        assertEquals("1.2676506E30", Formatter.group(Formatter.raw(ok("2^100"))))
+        assertEquals("1.23456789E20", Formatter.group(Formatter.raw(1.2345678901234e20)))
+        assertEquals("9.87654321E-11", Formatter.group(Formatter.raw(9.8765432109876e-11)))
+        assertEquals("1E21", Formatter.group("9.9999999996E20")) // rounding carries into the exponent
         val mantissa = Regex("^-?\\d(?:\\.\\d{1,9})?E-?\\d+$")
-        for (v in listOf(ok("9^99"), ok("2^1023"), ok("1÷7E18"), 1.23456789012345e-12)) {
-            assertTrue("Mantissa too long: ${Formatter.raw(v)}", mantissa.matches(Formatter.raw(v)))
+        for (v in listOf(ok("9^99"), ok("2^1023"), ok("1÷7E18"), 1.23456789012345e-12, 9.9999999996e20)) {
+            val shown = Formatter.group(Formatter.raw(v))
+            assertTrue("Mantissa too long: $shown", mantissa.matches(shown))
         }
-        // The capped text is still re-parsable and lands within rounding distance of the value.
-        assertEquals(1.23456789e20, ok(Formatter.raw(1.2345678901234e20)), 1e12)
+        // The stored text re-parses to the same value.
+        assertEquals(1.2345678901234e20, ok(Formatter.raw(1.2345678901234e20)), 1e8)
         // Plain (non-scientific) output keeps its full 15 significant digits.
         assertEquals("123456789012345", Formatter.raw(1.23456789012345e14))
         assertEquals("33.3333333333333", Formatter.raw(ok("100÷3")))
@@ -184,5 +188,14 @@ class EvaluatorTest {
     @Test fun largeDifferencesSurviveNestedOperations() {
         assertEquals(1e6, ok("(1E20+1E6)-1E20"), 1e5)
         assertTrue(ok("(1E20+1E6)-1E20") != 0.0)
+    }
+
+    // ---- the stored value must keep full precision after "=" ----
+
+    @Test fun storedValueKeepsFullPrecisionButScreenIsShort() {
+        val first = Formatter.raw(ok("20!"))
+        assertEquals("2.43290200817664E18", first)
+        assertEquals("2.43290201E18", Formatter.group(first))
+        assertEquals("1.21645100408832E17", Formatter.raw(ok("${first}÷20")))
     }
 }
