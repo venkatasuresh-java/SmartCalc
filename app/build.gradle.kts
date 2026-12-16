@@ -1,3 +1,4 @@
+
 import java.util.Properties
 
 plugins {
@@ -17,10 +18,10 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.developers_stop.smartcalc"
+        applicationId = "com.developersstop.smartcalc"
         minSdk = 23          // Android 6.0
-        targetSdk = 36       // Google Play requirement (Android 16)
-        versionCode = 1      // increase by 1 for every Play Store upload
+        targetSdk = 36       // Android 16
+        versionCode = 1      // Increase by 1 for every Play Store upload
         versionName = "1.0.0"
     }
 
